@@ -43,7 +43,7 @@ convertEdgeBuildings <- function(x, subtype, subset) {
 
     mappingfile <- toolGetMapping(
       type = "regional",
-      name = "regionmappingEDGE.csv",
+      name = "regionmappingEdgeBuildings.csv",
       returnPathOnly = TRUE,
       where = "mrcommonsenergy"
     )
@@ -173,7 +173,7 @@ convertEdgeBuildings <- function(x, subtype, subset) {
   if (subtype == "Floorspace") {
     mappingfile <- toolGetMapping(
       type = "regional",
-      name = "regionmappingEDGE.csv",
+      name = "regionmappingEdgeBuildings.csv",
       returnPathOnly = TRUE,
       where = "mrcommonsenergy"
     )
