@@ -21,8 +21,6 @@ convertEdgeBuildings <- function(x, subtype, subset) {
 
   #---- Parameters and Mappings ------
 
-  remYearsHist <- seq(1990, 2150, 5)
-
   # Create data for any missing scenarios (i.e. not in x) by duplication of the SSP2 data.
   xAdd <- purrr::map(subset[!subset %in% getNames(x, dim = "scenario")], function(scen) {
     message(glue::glue("Adding {scen} stationary data as copy of SSP2."))
@@ -184,7 +182,7 @@ convertEdgeBuildings <- function(x, subtype, subset) {
     popScen <- subset[subset %in% mrdrivers::toolGetScenarioDefinition(driver = "Population", aslist = TRUE)$scenario]
     wp <- calcOutput("Population",
       scenario = unique(c("SSP2", popScen)),
-      years = remYearsHist,
+      years = getYears(x),
       aggregate = FALSE
     )
     ## For scenarios for which no specific Population data exists, use SSP2 data.
@@ -192,11 +190,7 @@ convertEdgeBuildings <- function(x, subtype, subset) {
     wp <- mbind(wp, wpAdd) %>% mselect(variable = subset)
     getSets(wp) <- gsub("variable", "scenario", getSets(wp))
 
-    x <- time_interpolate(x, interpolated_year = remYearsHist, extrapolation_type = "constant")
-    x <- toolAggregate(x[, remYearsHist, ], mappingfile,
-      weight = wp,
-      from = regionCol, to = isoCol
-    )
+    x <- toolAggregate(x, mappingfile, weight = wp, from = regionCol, to = isoCol)
     result <- x
   }
 

@@ -7,10 +7,12 @@
 #' @param onlyTotal boolean, only give total instead of sub-sectoral floor space
 #' @param perCap boolean, give floor space per capita instead of absolute floor space
 #' @param scenario A string (or vector of strings) designating the scenario(s) to be returned.
+#' @param remindTimeSteps logical, if \code{TRUE}, the EDGE-B results are
+#'   aggregated to REMIND time steps
 #' @return MAgPIE object with buildings floor space
 #'
 #'
-calcFloorspace <- function(scenario, onlyTotal = FALSE, perCap = FALSE) {
+calcFloorspace <- function(scenario, onlyTotal = FALSE, perCap = FALSE, remindTimeSteps = TRUE) {
 
   ## Replace any calls to scenario groups such as "SSPs" and "SSP2IndiaDEAs", to calls of the individual scenarios.
   scenario <- mrdrivers::toolReplaceShortcuts(scenario) %>% unique()
@@ -19,6 +21,16 @@ calcFloorspace <- function(scenario, onlyTotal = FALSE, perCap = FALSE) {
 
   if (onlyTotal) {
     data <- data[, , "buildings"]
+  }
+
+  # temporal aggregation to REMIND time steps
+  if (remindTimeSteps) {
+    timeSteps <- c(seq(2005, 2060, 5), seq(2070, 2110, 10), 2130, 2150)
+    data <- toolAggregateTimeSteps(data)
+    data <- time_interpolate(data,
+                             interpolated_year = timeSteps,
+                             integrate_interpolated_years = TRUE,
+                             extrapolation_type = "constant")
   }
 
   if (perCap) {
